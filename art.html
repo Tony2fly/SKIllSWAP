@@ -1,0 +1,55 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><script>if (navigator.standalone || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches) document.documentElement.classList.add('standalone');</script><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f6f7"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Skillswap">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Figtree:wght@400;600;700&display=swap"><title>Skillswap · Art</title><link rel="stylesheet" href="styles.css"></head>
+<body data-page="art">
+<main class="content">
+<!-- To use your own picture on any item, paste its URL into that item's data-image="". It replaces the drawn art. -->
+  <h2 class="page-title">Art &amp; design</h2>
+  <p class="page-blurb">Markets, graphics cards and thumbnails.</p>
+  <section class="panel">
+    <h3>Make your own thumbnail</h3>
+    <canvas id="cv" width="1280" height="720"></canvas>
+    <input class="txt" id="txt" value="I TRIED SKILLSWAP" maxlength="28" style="margin-top:10px" aria-label="Thumbnail text">
+    <div class="chips" id="themes"><button class="chip on" data-i="0">Red hot</button><button class="chip" data-i="1">Violet</button><button class="chip" data-i="2">Night</button></div>
+    <label class="row"><b>Text size</b><input type="range" id="size" min="80" max="190" value="140"></label>
+    <button class="btn alt" id="dl">Download PNG</button>
+  </section>
+  <h3 class="group">Thumbnail designers</h3>
+  <button class="card" data-image="" data-t="Custom YouTube thumbnail" data-d="A designer makes a thumbnail built for your video." data-p="From $12"><span class="card-main"><strong>Custom YouTube thumbnail</strong><small>Built for your video.</small></span><span class="card-price">From $12</span></button>
+  <button class="card" data-image="" data-t="Thumbnail pack of 5" data-d="Matching thumbnails for a whole series." data-p="From $45"><span class="card-main"><strong>Thumbnail pack of 5</strong><small>Matching series look.</small></span><span class="card-price">From $45</span></button>
+  <h3 class="group">Marketplaces</h3>
+  <button class="card" data-image="" data-t="Art marketplace listing" data-d="Set up and style your shop on an art marketplace." data-p="From $30"><span class="card-main"><strong>Art marketplace listing</strong><small>Set up and style your shop.</small></span><span class="card-price">From $30</span></button>
+  <button class="card" data-image="" data-t="Sell digital art" data-d="Prints, brushes and templates ready to sell." data-p="From $20"><span class="card-main"><strong>Sell digital art</strong><small>Prints, brushes, templates.</small></span><span class="card-price">From $20</span></button>
+  <h3 class="group">Graphics cards</h3>
+  <button class="card" data-image="" data-t="Graphics card for editing" data-d="Mid-range pick: 12 GB VRAM, great for 4K video and art." data-p="Advice $10"><span class="card-main"><strong>Pick for editing &amp; art</strong><small>Matched to your software and budget.</small><span class="specs"><span><b>12 GB</b>VRAM</span><span><b>4K</b>Timeline</span><span><b>Mid</b>Budget</span></span></span><span class="card-price">$10</span></button>
+  <button class="card" data-image="" data-t="Graphics card for 3D rendering" data-d="High-end pick: 16 GB+ VRAM for 3D and AI work." data-p="Advice $18"><span class="card-main"><strong>Pick for 3D &amp; AI</strong><small>Faster renders, bigger scenes.</small><span class="specs"><span><b>16 GB+</b>VRAM</span><span><b>3D</b>Render</span><span><b>High</b>Budget</span></span></span><span class="card-price">$18</span></button>
+  <h3 class="group">Next step</h3>
+  <a class="link" href="photography.html">Edit and retouch the photos for your art <span>Photography ›</span></a>
+  <a class="link" href="index.html">Edit the video this thumbnail is for <span>Editing ›</span></a>
+</main>
+<script src="shared.js"></script>
+<script>
+const TH=[["#e11d2e","#7c3aed"],["#7c3aed","#1d1b4b"],["#111","#3a3a42"]];
+let ti=0;const c=cv.getContext("2d");
+function draw(){
+  const g=c.createLinearGradient(0,0,1280,720);g.addColorStop(0,TH[ti][0]);g.addColorStop(1,TH[ti][1]);
+  c.fillStyle=g;c.fillRect(0,0,1280,720);
+  c.fillStyle="rgba(255,255,255,.12)";c.beginPath();c.arc(1080,160,260,0,7);c.fill();
+  c.fillStyle="rgba(0,0,0,.25)";c.fillRect(0,560,1280,160);
+  const s=+size.value;c.font=`800 ${s}px "Bricolage Grotesque", Helvetica, Arial, sans-serif`;c.textBaseline="top";
+  const words=txt.value.toUpperCase().split(" ");let lines=[],l="";
+  words.forEach(w=>{const t=l?l+" "+w:w;if(c.measureText(t).width>1120&&l){lines.push(l);l=w}else l=t});lines.push(l);
+  lines.forEach((ln,i)=>{c.lineWidth=14;c.strokeStyle="#000";c.lineJoin="round";c.strokeText(ln,70,70+i*s*1.05);c.fillStyle="#fff";c.fillText(ln,70,70+i*s*1.05)});
+  c.font="700 40px Helvetica, Arial";c.fillStyle="#fff";c.fillText("skillswap",70,620);
+}
+[txt,size].forEach(e=>e.oninput=draw);
+document.querySelectorAll("#themes .chip").forEach(b=>b.onclick=()=>{document.querySelectorAll("#themes .chip").forEach(x=>x.classList.toggle("on",x===b));ti=+b.dataset.i;draw()});
+dl.onclick=()=>{const a=document.createElement("a");a.download="thumbnail.png";a.href=cv.toDataURL("image/png");a.click();SS.toast("Thumbnail saved")};
+const sv=SS.get("ss_thumb",null);if(sv){txt.value=sv.x;size.value=sv.s;ti=sv.i;document.querySelectorAll("#themes .chip").forEach(x=>x.classList.toggle("on",+x.dataset.i===ti))}
+document.querySelector(".panel").addEventListener("input",save);themes.addEventListener("click",save);
+function save(){SS.set("ss_thumb",{x:txt.value,s:size.value,i:ti})}
+draw();document.fonts.ready.then(draw);
+</script>
+</body></html>

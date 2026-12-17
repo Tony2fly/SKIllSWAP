@@ -1,0 +1,74 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><script>if (navigator.standalone || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches) document.documentElement.classList.add('standalone');</script><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f6f7"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Skillswap">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Figtree:wght@400;600;700&display=swap"><title>Skillswap · Photography</title><link rel="stylesheet" href="styles.css"></head>
+<body data-page="photo">
+<main class="content">
+<!-- To use your own picture on any item, paste its URL into that item's data-image="". It replaces the drawn art. -->
+  <h2 class="page-title">Photography</h2>
+  <p class="page-blurb">Editing, retouching and add-ons.</p>
+  <section class="panel">
+    <h3>Edit a photo</h3>
+    <canvas id="cv" width="800" height="500"></canvas>
+    <input type="file" id="file" accept="image/*" hidden>
+    <button class="btn soft" id="pick">Choose your photo</button>
+    <label class="row"><b>Brightness</b><input type="range" id="br" min="60" max="140" value="100"></label>
+    <label class="row"><b>Contrast</b><input type="range" id="co" min="60" max="150" value="100"></label>
+    <label class="row"><b>Color</b><input type="range" id="sa" min="0" max="200" value="100"></label>
+    <label class="row"><b>Warmth</b><input type="range" id="wa" min="0" max="60" value="0"></label>
+    <label class="row"><b>Smoothing</b><input type="range" id="sm" min="0" max="100" value="0"></label>
+    <button class="btn alt" id="dl">Download photo</button>
+  </section>
+  <h3 class="group">Photo editing</h3>
+  <button class="card" data-image="" data-t="Color grading" data-d="Consistent, polished color across your photo set." data-p="From $6 / photo"><span class="card-main"><strong>Color grading</strong><small>Consistent color across a set.</small></span><span class="card-price">$6 / photo</span></button>
+  <button class="card" data-image="" data-t="Batch edit" data-d="Edit 50+ photos in one matching style." data-p="From $35"><span class="card-main"><strong>Batch edit</strong><small>50+ photos, one style.</small></span><span class="card-price">From $35</span></button>
+  <h3 class="group">Retouching</h3>
+  <button class="card" data-image="" data-t="Portrait retouching" data-d="Skin, light and detail cleanup that still looks natural." data-p="From $9 / photo"><span class="card-main"><strong>Portrait retouching</strong><small>Natural-looking cleanup.</small></span><span class="card-price">$9 / photo</span></button>
+  <button class="card" data-image="" data-t="Product photo retouch" data-d="Clean backgrounds and sharp edges for listings." data-p="From $7 / photo"><span class="card-main"><strong>Product photo retouch</strong><small>Clean, sharp listings.</small></span><span class="card-price">$7 / photo</span></button>
+  <h3 class="group">Explore add-ons</h3>
+  <div class="panel" id="addons" style="margin-top:0">
+    <div class="addon" data-image="" data-a="Warm film presets"><span><b>Warm film presets</b><small>12 looks · $5</small></span><button>Add</button></div>
+    <div class="addon" data-image="" data-a="Light leak overlays"><span><b>Light leak overlays</b><small>30 textures · $4</small></span><button>Add</button></div>
+    <div class="addon" data-image="" data-a="Portrait skin brush"><span><b>Portrait skin brush</b><small>Retouch brush · $6</small></span><button>Add</button></div>
+  </div>
+  <h3 class="group">Next step</h3>
+  <a class="link" href="art.html">Turn your photo into a thumbnail <span>Art ›</span></a>
+  <a class="link" href="index.html">Edit the video that goes with it <span>Editing ›</span></a>
+</main>
+<script src="shared.js"></script>
+<script>
+const c=cv.getContext("2d");let img=new Image();
+function sample(){const g=c.createLinearGradient(0,0,0,500);g.addColorStop(0,"#f6b26b");g.addColorStop(.55,"#c0568a");g.addColorStop(1,"#2b2a5c");c.fillStyle=g;c.fillRect(0,0,800,500);
+  c.fillStyle="#ffe9a8";c.beginPath();c.arc(560,230,70,0,7);c.fill();c.fillStyle="#1b1a3a";c.beginPath();c.moveTo(0,500);c.lineTo(0,360);c.lineTo(180,260);c.lineTo(330,380);c.lineTo(520,300);c.lineTo(800,400);c.lineTo(800,500);c.fill();
+  const s=new Image();s.onload=()=>{img=s;draw()};s.src=cv.toDataURL();}
+function draw(){
+  const f=`brightness(${br.value}%) contrast(${co.value}%) saturate(${sa.value}%) sepia(${wa.value}%)`;
+  const r=Math.min(800/img.width,500/img.height);const w=img.width*r,h=img.height*r,x=(800-w)/2,y=(500-h)/2;
+  c.filter="none";c.fillStyle="#000";c.fillRect(0,0,800,500);
+  c.filter=f;c.drawImage(img,x,y,w,h);
+  if(+sm.value){c.globalAlpha=sm.value/100;c.filter=f+" blur(3px)";c.drawImage(img,x,y,w,h);c.globalAlpha=1}
+  c.filter="none";
+  if(!("filter" in CanvasRenderingContext2D.prototype))pixels();
+}
+function pixels(){
+  if(+sm.value){const t=document.createElement("canvas");t.width=200;t.height=125;t.getContext("2d").drawImage(cv,0,0,200,125);c.globalAlpha=sm.value/100;c.drawImage(t,0,0,800,500);c.globalAlpha=1}
+  const m=c.getImageData(0,0,800,500),d=m.data,B=br.value/100,C=co.value/100,S=sa.value/100,W=wa.value/100;
+  for(let i=0;i<d.length;i+=4){let r=(d[i]*B-128)*C+128,g=(d[i+1]*B-128)*C+128,b=(d[i+2]*B-128)*C+128;
+    const l=.21*r+.72*g+.07*b;r=l+(r-l)*S;g=l+(g-l)*S;b=l+(b-l)*S;
+    d[i]=r+(.39*r+.77*g+.19*b-r)*W;d[i+1]=g+(.35*r+.69*g+.17*b-g)*W;d[i+2]=b+(.27*r+.53*g+.13*b-b)*W}
+  c.putImageData(m,0,0);
+}
+[br,co,sa,wa,sm].forEach(e=>e.oninput=draw);
+pick.onclick=()=>file.click();
+file.onchange=()=>{const f=file.files[0];if(!f)return;const i=new Image();i.onload=()=>{img=i;draw();SS.toast("Photo loaded")};i.src=URL.createObjectURL(f)};
+dl.onclick=()=>{const a=document.createElement("a");a.download="skillswap-photo.png";a.href=cv.toDataURL("image/png");a.click();SS.toast("Photo saved")};
+const have=SS.get("ss_addons",[]);
+document.querySelectorAll(".addon").forEach(a=>{const b=a.querySelector("button");const mark=()=>{const on=have.includes(a.dataset.a);b.textContent=on?"Added":"Add";b.classList.toggle("done",on)};mark();
+  b.onclick=()=>{const i=have.indexOf(a.dataset.a);i<0?have.push(a.dataset.a):have.splice(i,1);SS.set("ss_addons",have);mark();SS.toast(i<0?"Added to your toolkit":"Removed")}});
+const P=[br,co,sa,wa,sm],kept=SS.get("ss_photo",null);if(kept)P.forEach((e,i)=>e.value=kept[i]);
+P.forEach(e=>e.addEventListener("change",()=>SS.set("ss_photo",P.map(x=>x.value))));
+file.addEventListener("change",()=>{const f=file.files[0];if(f&&!f.type.startsWith("image/"))SS.toast("That file isn't a photo. Choose an image.")});
+sample();
+</script>
+</body></html>

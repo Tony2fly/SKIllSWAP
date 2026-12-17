@@ -1,0 +1,44 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><script>if (navigator.standalone || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches) document.documentElement.classList.add('standalone');</script><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f6f7"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Skillswap">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Figtree:wght@400;600;700&display=swap"><title>Skillswap · Editing</title><link rel="stylesheet" href="styles.css"></head>
+<body data-page="editing">
+<main class="content">
+<!-- To use your own picture on any item, paste its URL into that item's data-image="". It replaces the drawn art. -->
+  <h2 class="page-title">Video &amp; photo editing</h2>
+  <p class="page-blurb">AI-assisted edits for YouTube.</p>
+  <section class="panel">
+    <h3>Try the AI cleanup</h3>
+    <div class="chips" id="tools"><button class="chip on" data-m="silence">Cut silence</button><button class="chip" data-m="filler">Remove filler</button></div>
+    <div class="timeline" id="tl"></div>
+    <div class="bar"><i id="pb"></i></div>
+    <p class="stat" id="stat">Sample video · 12:40 long</p>
+    <button class="btn alt" id="run">Run AI cleanup</button>
+  </section>
+  <h3 class="group">YouTube video editing</h3>
+  <button class="card" data-image="" data-t="Full video edit" data-d="Cuts, pacing, music and captions for your YouTube upload." data-p="From $40"><span class="card-main"><strong>Full video edit</strong><small>Cuts, pacing, music and captions.</small></span><span class="card-price">From $40</span></button>
+  <button class="card" data-image="" data-t="AI auto-captions" data-d="Accurate captions styled for YouTube and Shorts." data-p="From $15"><span class="card-main"><strong>AI auto-captions</strong><small>Accurate captions in your style.</small></span><span class="card-price">From $15</span></button>
+  <button class="card" data-image="" data-t="Shorts from long videos" data-d="One video turned into 5 vertical clips with AI highlights." data-p="From $25"><span class="card-main"><strong>Shorts from long videos</strong><small>5 vertical clips from one upload.</small></span><span class="card-price">From $25</span></button>
+  <h3 class="group">Photo editing</h3>
+  <button class="card" data-image="" data-t="Photo composite" data-d="Blend photos together and swap backgrounds." data-p="From $10"><span class="card-main"><strong>Photo composite</strong><small>Blend photos, swap backgrounds.</small></span><span class="card-price">From $10</span></button>
+  <button class="card" data-image="" data-t="AI object remover" data-d="Remove unwanted objects from frames and photos." data-p="From $8"><span class="card-main"><strong>AI object remover</strong><small>Clean objects out of frames.</small></span><span class="card-price">From $8</span></button>
+  <h3 class="group">Next step</h3>
+  <a class="link" href="art.html">Need a thumbnail for this video? <span>Art ›</span></a>
+  <a class="link" href="photography.html">Retouch your stills <span>Photography ›</span></a>
+</main>
+<script src="shared.js"></script>
+<script>
+const segs=[[3,0],[2,1],[3,0],[1,1],[4,0],[2,1],[3,0]]; // [length, silent]
+const tl=document.getElementById("tl");
+tl.innerHTML=segs.map(s=>`<div class="seg${s[1]?" silent":""}" style="--w:${s[0]}"></div>`).join("");
+let mode="silence";
+document.querySelectorAll("#tools .chip").forEach(c=>c.onclick=()=>{document.querySelectorAll("#tools .chip").forEach(x=>x.classList.toggle("on",x===c));mode=c.dataset.m;});
+run.onclick=()=>{
+  run.disabled=true;let p=0;stat.textContent="Analyzing audio…";
+  const t=setInterval(()=>{p+=5;pb.style.width=p+"%";if(p>=100){clearInterval(t);
+    tl.querySelectorAll(".silent").forEach(s=>s.classList.add("cut"));
+    stat.textContent=mode==="silence"?"Done · 12:40 → 9:55 · 6 silent gaps removed":"Done · 12:40 → 10:20 · 23 filler words removed";
+    run.textContent="Request a pro polish";run.disabled=false;run.onclick=()=>SS.toast("Pick a service below");}},90);};
+</script>
+</body></html>
